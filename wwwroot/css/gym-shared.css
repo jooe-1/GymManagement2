@@ -1,0 +1,84 @@
+﻿/* Shared by every view. Linked once from Views/Shared/_Layout.cshtml */
+
+:root {
+    --gym-ink: #14213d;
+    --gym-steel: #5c6b7a;
+    --gym-plate: #2e5e8c;
+    --gym-fog: #eef1f4;
+    --gym-red: #e4572e;
+    --gym-line: #cfd6dd;
+    --gym-font: "Barlow", "Segoe UI", Tahoma, sans-serif;
+    --gym-display: "Barlow Condensed", "Arial Narrow", Impact, sans-serif;
+}
+
+/* Wrapper for a page's content */
+.gym-page {
+    font-family: var(--gym-font);
+    color: var(--gym-ink);
+}
+
+/* Big condensed text: page titles, plan names, prices */
+.gym-display {
+    font-family: var(--gym-display);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+    /* Small unit next to a price, e.g. EGP */
+    .gym-display small {
+        font-family: var(--gym-font);
+        font-weight: 500;
+        color: var(--gym-steel);
+        margin-left: 0.25rem;
+    }
+
+/* Buttons and button-links */
+.gym-btn {
+    display: inline-block;
+    padding: 0.6rem 1.3rem;
+    border: 2px solid var(--gym-ink);
+    border-radius: 0.5rem;
+    background: transparent;
+    color: var(--gym-ink);
+    font-family: var(--gym-font);
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color 0.15s, color 0.15s;
+}
+
+    .gym-btn:hover {
+        background: var(--gym-ink);
+        color: #fff;
+    }
+
+    .gym-btn:focus-visible {
+        outline: 3px solid var(--gym-plate);
+        outline-offset: 2px;
+    }
+
+.gym-btn--sm {
+    padding: 0.45rem 0.9rem;
+    font-size: 0.95rem;
+}
+
+.gym-btn--primary {
+    background: var(--gym-red);
+    border-color: var(--gym-red);
+    color: #fff;
+}
+
+    .gym-btn--primary:hover {
+        background: #c94620;
+        border-color: #c94620;
+    }
+
+.gym-btn--danger {
+    border-color: transparent;
+    color: #b3261e;
+}
+
+    .gym-btn--danger:hover {
+        background: #b3261e;
+        border-color: #b3261e;
+        color: #fff;
+    }

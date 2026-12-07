@@ -1,0 +1,123 @@
+@model Plan
+
+
+@{
+    ViewData["Title"] = Model.Name;
+
+    var days = Convert.ToInt32(Model.DurationDays);
+    var price = Convert.ToDecimal(Model.Price);
+    var perDay = days > 0 ? price / days : 0;
+}
+
+<style>
+    /* Only what is specific to this page. Colors, fonts and buttons come from gym-shared.css */
+    .plan-details {
+        max-width: 640px;
+    }
+
+    .pd-back {
+        display: inline-block;
+        margin-bottom: 1.25rem;
+        color: var(--gym-plate);
+        font-weight: 500;
+        text-decoration: none;
+        border-bottom: 2px solid currentColor;
+    }
+
+        .pd-back:hover {
+            color: var(--gym-red);
+        }
+
+        .pd-back:focus-visible {
+            outline: 3px solid var(--gym-plate);
+            outline-offset: 3px;
+        }
+
+    .plan-details h1 {
+        font-size: clamp(2.5rem, 6vw, 3.75rem);
+        line-height: 1;
+        margin: 0 0 1rem;
+    }
+
+    .pd-card {
+        background: var(--gym-fog);
+        border-top: 6px solid var(--gym-red);
+        border-radius: 0.75rem;
+        padding: 1.5rem;
+    }
+
+    .pd-price {
+        font-size: 3.5rem;
+        line-height: 1;
+        margin: 0 0 1rem;
+    }
+
+        .pd-price small {
+            font-size: 1.1rem;
+        }
+
+    .pd-list {
+        margin: 0;
+    }
+
+    .pd-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.75rem 0;
+        border-top: 1px solid var(--gym-line);
+    }
+
+        .pd-row dt {
+            color: var(--gym-steel);
+            font-weight: 400;
+        }
+
+        .pd-row dd {
+            margin: 0;
+            font-weight: 500;
+            text-align: right;
+        }
+
+    .pd-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-top: 1.5rem;
+    }
+</style>
+
+<div class="gym-page plan-details">
+
+    <a class="pd-back" asp-controller="Plans" asp-action="Index">Back to plans</a>
+
+    <h1 class="gym-display">@Model.Name</h1>
+
+    <div class="pd-card">
+        <p class="gym-display pd-price">@PlanFormat.Money(price)<small>EGP</small></p>
+
+        <dl class="pd-list">
+            <div class="pd-row">
+                <dt>Duration</dt>
+                <dd>@PlanFormat.DurationText(days)</dd>
+            </div>
+            <div class="pd-row">
+                <dt>Price per day</dt>
+                <dd>@PlanFormat.Money(perDay, "#,##0.0") EGP</dd>
+            </div>
+            @if (days >= 60)
+            {
+                <div class="pd-row">
+                    <dt>Price per month</dt>
+                    <dd>@PlanFormat.Money(perDay * 30, "#,##0") EGP</dd>
+                </div>
+            }
+        </dl>
+    </div>
+
+    <div class="pd-actions">
+        <a class="gym-btn gym-btn--primary" asp-controller="Plans" asp-action="Edit" asp-route-id="@Model.Id">Edit plan</a>
+        <a class="gym-btn gym-btn--danger" asp-controller="Plans" asp-action="Delete" asp-route-id="@Model.Id">Delete plan</a>
+    </div>
+
+</div>

@@ -1,0 +1,257 @@
+@model IEnumerable<Plan>
+
+
+@{
+    ViewData["Title"] = "Plans";
+    
+    // Short plans first, long plans last
+    var plans = (Model ?? Enumerable.Empty<Plan>())
+        .OrderBy(p => p.DurationDays)
+        .ToList();
+
+    decimal PerDay(Plan p) =>
+        p.DurationDays > 0 ? Convert.ToDecimal(p.Price) / Convert.ToDecimal(p.DurationDays) : 0;
+
+    // Best value = the plan with the lowest price per day (only when plans really differ)
+    var maxPerDay = plans.Any() ? plans.Max(p => PerDay(p)) : 0;
+    var minPerDay = plans.Any() ? plans.Min(p => PerDay(p)) : 0;
+    var basePerDay = plans.Any() ? PerDay(plans[0]) : 0; // the shortest plan is the baseline for "Save X%"
+    var best = plans.Count > 1 && minPerDay < maxPerDay
+        ? plans.OrderBy(p => PerDay(p)).First()
+        : null;
+}
+
+<style>
+    /* Only what is specific to this page. Colors, fonts and buttons come from gym-shared.css */
+    .plans-header {
+        margin-bottom: 2rem;
+    }
+
+        .plans-header h1 {
+            font-size: clamp(2.5rem, 6vw, 3.75rem);
+            line-height: 1;
+            margin-bottom: 0.5rem;
+        }
+
+        .plans-header p {
+            color: var(--gym-steel);
+            font-size: 1.1rem;
+            margin: 0;
+        }
+
+    .plans-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 1.25rem;
+    }
+
+    .plan-card {
+        background: var(--gym-fog);
+        border-top: 6px solid var(--gym-plate);
+        border-radius: 0.75rem;
+        padding: 1.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+        .plan-card:nth-child(3n + 2) {
+            border-top-color: var(--gym-ink);
+        }
+
+        .plan-card:nth-child(3n + 3) {
+            border-top-color: var(--gym-red);
+        }
+
+    .plan-card--best {
+        background: var(--gym-ink);
+        color: #fff;
+        border-top-color: var(--gym-red) !important;
+    }
+
+    .plan-badge {
+        align-self: flex-start;
+        background: var(--gym-red);
+        color: #fff;
+        font-size: 0.8rem;
+        font-weight: 500;
+        padding: 0.15rem 0.7rem;
+        border-radius: 999px;
+    }
+
+    .plan-name {
+        font-size: 1.75rem;
+        line-height: 1;
+        margin: 0;
+    }
+
+    .plan-price {
+        font-size: 3rem;
+        line-height: 1;
+        margin: 0.75rem 0 0;
+    }
+
+        .plan-price small {
+            font-size: 1rem;
+        }
+
+    .plan-duration {
+        color: var(--gym-steel);
+        margin: 0;
+        padding-top: 0.75rem;
+        border-top: 1px solid var(--gym-line);
+    }
+
+    .plan-note {
+        color: var(--gym-steel);
+        margin: 0;
+        font-size: 0.95rem;
+    }
+
+    .plan-save {
+        color: var(--gym-plate);
+        font-weight: 500;
+        margin: 0;
+    }
+
+    .plan-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-top: auto;
+        padding-top: 1rem;
+    }
+
+    /* The dark "best value" card needs lighter text and buttons */
+    .plan-card--best .plan-price small,
+    .plan-card--best .plan-duration,
+    .plan-card--best .plan-note {
+        color: #c4cbd3;
+    }
+
+    .plan-card--best .plan-duration {
+        border-top-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .plan-card--best .plan-save {
+        color: #9ec5ec;
+    }
+
+    .plan-card--best .gym-btn {
+        border-color: #fff;
+        color: #fff;
+    }
+
+        .plan-card--best .gym-btn:hover {
+            background: #fff;
+            color: var(--gym-ink);
+        }
+
+        .plan-card--best .gym-btn:focus-visible {
+            outline-color: #fff;
+        }
+
+    .plan-card--best .gym-btn--primary {
+        background: var(--gym-red);
+        border-color: var(--gym-red);
+        color: #fff;
+    }
+
+        .plan-card--best .gym-btn--primary:hover {
+            background: #c94620;
+            border-color: #c94620;
+            color: #fff;
+        }
+
+    .plan-card--best .gym-btn--danger {
+        border-color: transparent;
+        color: #ffb4ab;
+    }
+
+        .plan-card--best .gym-btn--danger:hover {
+            background: #ffb4ab;
+            border-color: #ffb4ab;
+            color: var(--gym-ink);
+        }
+
+    @@media (prefers-reduced-motion: no-preference) {
+        .plan-card {
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+            .plan-card:hover {
+                transform: translateY(-4px);
+                box-shadow: 0 10px 24px rgba(20, 33, 61, 0.14);
+            }
+    }
+
+    .plans-empty {
+        background: var(--gym-fog);
+        border-radius: 0.75rem;
+        padding: 2.5rem 1.5rem;
+        text-align: center;
+        color: var(--gym-steel);
+    }
+
+        .plans-empty strong {
+            display: block;
+            color: var(--gym-ink);
+            font-size: 1.25rem;
+            margin-bottom: 0.25rem;
+        }
+</style>
+
+<div class="gym-page">
+
+    <div class="plans-header">
+        <h1 class="gym-display">Membership plans</h1>
+        <p>Pick the plan that fits how long you want to train.</p>
+    </div>
+
+    @if (plans.Count == 0)
+    {
+        <div class="plans-empty">
+            <strong>No plans yet</strong>
+            Plans will show up here once they are added.
+        </div>
+    }
+    else
+    {
+        <div class="plans-grid">
+            @foreach (var plan in plans)
+            {
+                var days = Convert.ToInt32(plan.DurationDays);
+                var cardClass = plan == best ? "plan-card plan-card--best" : "plan-card";
+                var perMonth = PerDay(plan) * 30;
+                var savePct = basePerDay > 0 ? (int)Math.Round((1 - PerDay(plan) / basePerDay) * 100) : 0;
+
+                <article class="@cardClass">
+                    @if (plan == best)
+                    {
+                        <span class="plan-badge">Best value</span>
+                    }
+
+                    <h2 class="gym-display plan-name">@plan.Name</h2>
+                    <p class="gym-display plan-price">@PlanFormat.Money(Convert.ToDecimal(plan.Price))<small>EGP</small></p>
+                    <p class="plan-duration">for @PlanFormat.DurationText(days)</p>
+
+                    @if (days >= 60)
+                    {
+                        <p class="plan-note">About @PlanFormat.Money(perMonth, "#,##0") EGP per month</p>
+                    }
+                    @if (savePct > 0)
+                    {
+                        <p class="plan-save">Save @savePct% compared to the shortest plan</p>
+                    }
+
+                    <div class="plan-actions">
+                        <a class="gym-btn gym-btn--sm gym-btn--primary" asp-controller="Plans" asp-action="Details" asp-route-id="@plan.Id">Details</a>
+                        <a class="gym-btn gym-btn--sm" asp-controller="Plans" asp-action="Edit" asp-route-id="@plan.Id">Edit</a>
+                        <a class="gym-btn gym-btn--sm gym-btn--danger" asp-controller="Plans" asp-action="Delete" asp-route-id="@plan.Id">Delete</a>
+                    </div>
+                </article>
+            }
+        </div>
+    }
+
+</div>

@@ -1,0 +1,140 @@
+@{
+    /* الصفحة كاملة لوحدها. لو هتستخدم _Layout شيل Layout = null ونقل الـ nav والـ footer ليه */
+    Layout = null;
+
+    // Placeholder numbers, all in one place.
+    // Later, replace them with values that come from the controller.
+    var peopleNow = 12;
+    var capacity = 60;
+    var openText = "Open today until midnight";
+
+    var stats = new[]
+    {
+        (Value: 128, Label: "Total Members"),
+        (Value: 104, Label: "Active Members"),
+        (Value: 6,   Label: "Trainers"),
+        (Value: 9,   Label: "Upcoming Sessions"),
+        (Value: 2,   Label: "Ongoing Sessions"),
+        (Value: 31,  Label: "Completed Sessions")
+    };
+
+    var marquee = "Outdoor & online trainers ✦ personal training ✦ live classes ✦ group sessions ✦ nutrition plans ✦";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="IronYard Gym: memberships, trainers and live sessions in one place." />
+    <title>IronYard - Gym Management</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    @* asp-append-version makes the browser reload the file whenever you edit it *@
+    <link rel="stylesheet" href="~/css/style.css" asp-append-version="true" />
+</head>
+<body>
+
+    <header class="nav">
+        <div class="wrap">
+            <a class="brand" asp-controller="Home" asp-action="Index">IRON<b>YARD</b></a>
+            <button class="menu-btn" type="button" aria-expanded="false" aria-controls="links">Menu</button>
+            <nav class="links" id="links" aria-label="Main">
+                <a class="on" aria-current="page" asp-controller="Home" asp-action="Index">Home</a>
+                <a asp-controller="Members" asp-action="Index">Members</a>
+                <a asp-controller="Trainers" asp-action="Index">Trainers</a>
+                <a asp-controller="Sessions" asp-action="Index">Sessions</a>
+                <a asp-controller="Plans" asp-action="Index">Plans</a>
+                <a asp-controller="Schedule" asp-action="Index">Schedule</a>
+                <a class="btn small" href="#" style="margin-left:.5rem;padding:.6rem 1.1rem">Login</a>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main">
+        <section class="hero">
+            <div class="wrap">
+                <div class="reveal">
+                    <p class="kicker"><span class="dot" aria-hidden="true"></span>@openText</p>
+                    <h1>Your body can stand <em>almost anything</em></h1>
+                    <p class="lead">It's your mind that needs convincing. Push past your limits, stay committed, and watch your body transform into a powerhouse of strength and resilience.</p>
+                    <div class="cta">
+                        <a class="btn" href="#plans">Get Started</a>
+                        <a class="btn ghost" asp-controller="Plans" asp-action="Index">Explore Plans</a>
+                    </div>
+                </div>
+
+                <aside class="live-card reveal" aria-label="Live gym status">
+                    <p class="label"><span class="dot" aria-hidden="true"></span>People in the gym right now</p>
+                    <p class="now" data-count="@peopleNow" data-capacity="@capacity">@peopleNow</p>
+                    <div class="meter" aria-hidden="true"><i></i></div>
+                    <p class="dim" id="cap-text" style="color:var(--dim)">@peopleNow of @capacity spots taken</p>
+                    <div class="next">
+                        <div><span><strong>Strength basics</strong><small>Omar Hassan, Floor A</small></span><strong>6:00 PM</strong></div>
+                        <div><span><strong>Yoga flow</strong><small>Salma Adel, Studio 1</small></span><strong>7:30 PM</strong></div>
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+        @* Each number starts with its real value, so the page is correct even if JavaScript is off *@
+        <section class="stats reveal">
+            <div class="wrap">
+                <div class="grid">
+                    @foreach (var stat in stats)
+                    {
+                        <div class="stat"><b data-count="@stat.Value">@stat.Value</b><span>@stat.Label</span></div>
+                    }
+                </div>
+            </div>
+        </section>
+
+        <div class="marquee" aria-hidden="true">
+            <div>
+                @for (var i = 0; i < 2; i++)
+                {
+                    <span>@marquee</span>
+                }
+            </div>
+        </div>
+
+        <section id="plans">
+            <div class="wrap">
+                <div class="section-head reveal">
+                    <h2>Pick your <em>plan</em></h2>
+                    <p>Simple pricing. Cancel or upgrade any time.</p>
+                </div>
+                <div class="plans">
+                    <article class="plan reveal">
+                        <h3>Basic</h3><p class="price">600 EGP</p><p class="per">per month</p>
+                        <ul><li>Gym floor access</li><li>Locker rooms</li></ul>
+                        <a class="btn ghost" asp-controller="Plans" asp-action="Index">Choose Basic</a>
+                    </article>
+                    <article class="plan best reveal">
+                        <h3>Pro</h3><p class="price">1,600 EGP</p><p class="per">every 3 months</p>
+                        <ul><li>Everything in Basic</li><li>Group classes</li><li>Monthly body check</li></ul>
+                        <a class="btn" asp-controller="Plans" asp-action="Index">Choose Pro</a>
+                    </article>
+                    <article class="plan reveal">
+                        <h3>Elite</h3><p class="price">5,500 EGP</p><p class="per">per year</p>
+                        <ul><li>Everything in Pro</li><li>Two guest passes a month</li><li>Weekly personal session</li></ul>
+                        <a class="btn ghost" asp-controller="Plans" asp-action="Index">Choose Elite</a>
+                    </article>
+                </div>
+                <p style="text-align:center;margin-top:2rem">
+                    <a asp-controller="Plans" asp-action="Index">Compare every plan in detail</a>
+                </p>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="wrap">
+            <span>&copy; <span id="year">@DateTime.Now.Year</span> IronYard Gym</span>
+            <span>Front desk: <a href="tel:+201005550100">0100 555 0100</a></span>
+        </div>
+    </footer>
+
+    <script src="~/js/script.js" asp-append-version="true"></script>
+</body>
+</html>

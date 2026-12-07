@@ -1,0 +1,516 @@
+/* IronYard home page styles. Used only by Views/Home/Index.cshtml (Layout = null) */
+
+:root {
+    --ink: #212328;
+    --steel: #5c6b7a;
+    --plate: #0094ff;
+    --red: #2e5e8c;
+    --red-dark: #c94620;
+    --line: #cfd6dd;
+    --dim: #aeb7c4;
+    --font: "Barlow", "Segoe UI", Tahoma, sans-serif;
+    --display: "Barlow Condensed", "Arial Narrow", Impact, sans-serif;
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    font-family: var(--font);
+    color: var(--ink);
+    background: #f7f8fa;
+    line-height: 1.5;
+}
+
+.wrap {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 1.25rem;
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+    display: inline-block;
+    padding: 0.8rem 1.6rem;
+    border: 2px solid var(--red);
+    border-radius: 0.5rem;
+    background: var(--red);
+    color: #fff;
+    font-family: var(--font);
+    font-size: 1rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+
+    .btn:hover {
+        background: var(--red-dark);
+        border-color: var(--red-dark);
+    }
+
+    .btn:focus-visible, .links a:focus-visible, .menu-btn:focus-visible {
+        outline: 3px solid var(--plate);
+        outline-offset: 3px;
+    }
+
+    .btn.ghost {
+        background: transparent;
+        color: var(--ink);
+        border-color: var(--ink);
+    }
+
+        .btn.ghost:hover {
+            background: var(--ink);
+            color: #fff;
+        }
+
+    .btn.small {
+        padding: 0.5rem 1rem;
+        font-size: 0.95rem;
+    }
+
+/* ---------- Top navigation ---------- */
+.nav {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: #fff;
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+    .nav.stuck {
+        border-color: var(--line);
+        box-shadow: 0 4px 16px rgba(20, 33, 61, 0.06);
+    }
+
+    .nav .wrap {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 64px;
+    }
+
+.brand {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 1.7rem;
+    letter-spacing: 0.02em;
+    color: var(--ink);
+    text-decoration: none;
+}
+
+    .brand b {
+        color: var(--red);
+    }
+
+.links {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+    .links a {
+        padding: 0.5rem 0.8rem;
+        border-radius: 0.4rem;
+        color: var(--steel);
+        font-weight: 500;
+        text-decoration: none;
+    }
+
+        .links a:hover {
+            color: var(--ink);
+        }
+
+        .links a.on {
+            color: var(--ink);
+            box-shadow: inset 0 -2px 0 var(--red);
+            border-radius: 0;
+        }
+
+        .links a.btn {
+            color: #fff;
+            box-shadow: none;
+            border-radius: 0.5rem;
+        }
+
+.menu-btn {
+    display: none;
+    padding: 0.45rem 0.9rem;
+    border: 2px solid var(--ink);
+    border-radius: 0.5rem;
+    background: transparent;
+    color: var(--ink);
+    font-family: var(--font);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+@media (max-width: 860px) {
+    .menu-btn {
+        display: inline-block;
+    }
+
+    .links {
+        display: none;
+        position: absolute;
+        top: 64px;
+        left: 0;
+        right: 0;
+        flex-direction: column;
+        align-items: stretch;
+        background: #fff;
+        padding: 0.75rem 1.25rem 1.25rem;
+        border-bottom: 1px solid var(--line);
+    }
+
+        .links.open {
+            display: flex;
+        }
+
+        .links a.on {
+            box-shadow: none;
+            color: var(--red);
+        }
+}
+
+/* ---------- Hero ---------- */
+.hero {
+    background: var(--ink);
+    color: #fff;
+    padding: clamp(3rem, 8vw, 6rem) 0;
+}
+
+    .hero .wrap {
+        display: grid;
+        grid-template-columns: 1.3fr 1fr;
+        gap: 3rem;
+        align-items: center;
+    }
+
+@media (max-width: 860px) {
+    .hero .wrap {
+        grid-template-columns: 1fr;
+        gap: 2.5rem;
+    }
+}
+
+.kicker {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 0 1rem;
+    color: var(--dim);
+}
+
+.dot {
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: #3ddc84;
+    animation: gy-pulse 2s ease-in-out infinite;
+}
+
+@keyframes gy-pulse {
+    0%, 100% {
+        box-shadow: 0 0 0 0 rgba(61, 220, 132, 0.5);
+    }
+
+    50% {
+        box-shadow: 0 0 0 6px rgba(61, 220, 132, 0);
+    }
+}
+
+.hero h1 {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: clamp(2.8rem, 7vw, 5.5rem);
+    line-height: 0.95;
+    letter-spacing: -0.01em;
+    margin: 0 0 1.25rem;
+}
+
+    .hero h1 em, .section-head h2 em {
+        font-style: normal;
+        color: var(--red);
+    }
+
+.lead {
+    max-width: 46ch;
+    margin: 0;
+    font-size: 1.15rem;
+    line-height: 1.6;
+    color: #c4cbd3;
+}
+
+.cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 2rem;
+}
+
+.hero .btn.ghost {
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.55);
+}
+
+    .hero .btn.ghost:hover {
+        background: #fff;
+        color: var(--ink);
+        border-color: #fff;
+    }
+
+/* ---------- Live card ---------- */
+.live-card {
+    padding: 1.5rem;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 1rem;
+    background: rgba(255, 255, 255, 0.07);
+}
+
+    .live-card .label {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin: 0;
+        color: var(--dim);
+    }
+
+.now {
+    margin: 0.5rem 0;
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 5rem;
+    line-height: 1;
+}
+
+.meter {
+    height: 8px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.15);
+    overflow: hidden;
+}
+
+    .meter i {
+        display: block;
+        width: 0;
+        height: 100%;
+        border-radius: 99px;
+        background: var(--red);
+        transition: width 1s ease;
+    }
+
+.dim {
+    margin: 0.6rem 0 1rem;
+    font-size: 0.95rem;
+}
+
+.next > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.8rem 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.next span {
+    display: flex;
+    flex-direction: column;
+}
+
+.next small {
+    color: var(--dim);
+}
+
+/* ---------- Stats ---------- */
+.stats {
+    padding: 3rem 0;
+}
+
+    .stats .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 1.5rem;
+    }
+
+.stat b {
+    display: block;
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 3rem;
+    line-height: 1;
+}
+
+.stat span {
+    color: var(--steel);
+}
+
+/* ---------- Marquee ---------- */
+.marquee {
+    overflow: hidden;
+    padding: 0.9rem 0;
+    background: var(--red);
+    color: #fff;
+    white-space: nowrap;
+}
+
+    .marquee div {
+        display: inline-flex;
+        animation: gy-marquee 30s linear infinite;
+    }
+
+    .marquee span {
+        padding-right: 2rem;
+        font-family: var(--display);
+        font-weight: 700;
+        font-size: 1.3rem;
+        letter-spacing: 0.04em;
+    }
+
+@keyframes gy-marquee {
+    to {
+        transform: translateX(-50%);
+    }
+}
+
+/* ---------- Plans ---------- */
+#plans {
+    padding: 4rem 0;
+}
+
+.section-head h2 {
+    margin: 0;
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: clamp(2rem, 5vw, 3.25rem);
+    line-height: 1;
+}
+
+.section-head p {
+    margin: 0.5rem 0 0;
+    color: var(--steel);
+    font-size: 1.1rem;
+}
+
+.plans {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.25rem;
+    margin-top: 2rem;
+}
+
+.plan {
+    display: flex;
+    flex-direction: column;
+    padding: 1.75rem;
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    background: #fff;
+}
+
+    .plan h3 {
+        margin: 0;
+        font-family: var(--display);
+        font-weight: 700;
+        font-size: 1.75rem;
+        line-height: 1;
+    }
+
+    .plan .price {
+        margin: 0.75rem 0 0;
+        font-family: var(--display);
+        font-weight: 800;
+        font-size: 2.75rem;
+        line-height: 1;
+    }
+
+    .plan .per {
+        margin: 0.25rem 0 1rem;
+        color: var(--steel);
+    }
+
+    .plan ul {
+        flex: 1;
+        margin: 0 0 1.5rem;
+        padding-left: 1.1rem;
+    }
+
+    .plan li {
+        margin-bottom: 0.25rem;
+    }
+
+    .plan .btn {
+        align-self: flex-start;
+    }
+
+    .plan.best {
+        background: var(--ink);
+        border-color: var(--ink);
+        color: #fff;
+    }
+
+        .plan.best .per {
+            color: #c4cbd3;
+        }
+
+/* ---------- Footer ---------- */
+footer {
+    padding: 1.5rem 0;
+    border-top: 1px solid var(--line);
+    color: var(--steel);
+}
+
+    footer .wrap {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 0.5rem;
+    }
+
+    footer a {
+        color: var(--plate);
+    }
+
+/* ---------- Scroll reveal (script.js adds .in) ---------- */
+.reveal {
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+    animation: gy-show 0.01s 1.5s forwards; /* safety net: show anyway if the script fails */
+}
+
+    .reveal.in {
+        opacity: 1;
+        transform: none;
+    }
+
+@keyframes gy-show {
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    .reveal {
+        opacity: 1;
+        transform: none;
+        transition: none;
+    }
+
+    .marquee div, .dot {
+        animation: none;
+    }
+}
