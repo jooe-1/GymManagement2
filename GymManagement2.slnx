@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="../GymManagement2.DataAccess/GymManagement2.DataAccess.csproj" Id="6747ed9a-d851-4204-9361-52d3083c5e79" />
+  <Project Path="../GymManagement2.Domain/GymManagement2.Domain.csproj" Id="27631a32-f700-4aa3-9a84-d436f0fe06f2" />
+  <Project Path="GymManagement2.Presentation.csproj" />
+</Solution>

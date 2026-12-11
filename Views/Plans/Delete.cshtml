@@ -1,0 +1,41 @@
+@model Plan
+
+
+@{
+    ViewData["Title"] = "Delete plan";
+    var days = Convert.ToInt32(Model.DurationDays);
+}
+
+<style>
+    .plan-delete {
+        max-width: 640px;
+    }
+
+    .pd-back {
+        display: inline-block;
+        margin-bottom: 1.25rem;
+        color: var(--gym-plate);
+        font-weight: 500;
+        text-decoration: none;
+        border-bottom: 2px solid currentColor;
+    }
+</style>
+
+<div class="gym-page plan-delete">
+
+    <a class="pd-back" asp-controller="Plans" asp-action="Details" asp-route-id="@Model.Id">Back to plan</a>
+
+    <h1 class="gym-display">Delete plan</h1>
+
+    <p>
+        Are you sure you want to delete <strong>@Model.Name</strong>
+        (@PlanFormat.DurationText(days), @PlanFormat.Money(Convert.ToDecimal(Model.Price)) EGP)?
+        This cannot be undone.
+    </p>
+
+    <form method="post" asp-controller="Plans" asp-action="Delete" asp-route-id="@Model.Id">
+        <button class="gym-btn gym-btn--danger" type="submit">Delete plan</button>
+        <a class="gym-btn" asp-controller="Plans" asp-action="Details" asp-route-id="@Model.Id">Cancel</a>
+    </form>
+
+</div>
