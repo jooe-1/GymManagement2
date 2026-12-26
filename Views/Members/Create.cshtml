@@ -1,0 +1,230 @@
+@using GymManagement2.Domain.Enums
+@using GymManagement2.Presentation.ViewModels.Members
+@model CreateMemberViewModel
+
+
+@{
+    ViewData["Title"] = "Add member";
+}
+
+<style>
+    .member-form {
+        max-width: 760px;
+        color: #fff;
+    }
+
+        .member-form input,
+        .member-form select {
+            color: var(--gym-ink);
+        }
+
+        .member-form .gym-btn:not(.gym-btn--primary) {
+            border-color: #8fa3b8;
+            color: #fff;
+        }
+
+    .pd-back {
+        display: inline-block;
+        margin-bottom: 1.25rem;
+        color: #8ab8e8;
+        font-weight: 500;
+        text-decoration: none;
+        border-bottom: 2px solid currentColor;
+    }
+
+    .member-form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.1rem 1.25rem;
+    }
+
+    @@media (max-width: 640px) {
+        .member-form-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .member-form .field {
+        margin-bottom: 0.25rem;
+    }
+
+    .member-form .field-wide {
+        grid-column: 1 / -1;
+    }
+
+    .member-form label {
+        display: block;
+        font-weight: 500;
+        margin-bottom: 0.4rem;
+    }
+
+    .member-form input,
+    .member-form select {
+        width: 100%;
+        padding: 0.6rem 0.75rem;
+        border: 1px solid var(--gym-line);
+        border-radius: 0.5rem;
+        font: inherit;
+        box-sizing: border-box;
+        background: #fff;
+    }
+
+        .member-form input:focus-visible,
+        .member-form select:focus-visible {
+            outline: 3px solid var(--gym-plate);
+        }
+
+    .member-form .field-error {
+        color: #ff8a7a;
+        font-size: 0.9rem;
+        margin-top: 0.3rem;
+        display: block;
+    }
+
+    .member-form .field-hint {
+        color: #9fb0c3;
+        font-size: 0.85rem;
+        margin-top: 0.3rem;
+        display: block;
+    }
+
+    .member-form h2 {
+        font-size: 1.35rem;
+        margin: 1.75rem 0 0.9rem;
+    }
+
+    .member-form-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+        margin-top: 1.75rem;
+    }
+
+    .member-form-summary {
+        background: #fde3de;
+        color: #8f1d12;
+        border-radius: 0.6rem;
+        padding: 0.85rem 1.1rem;
+        margin-bottom: 1.25rem;
+    }
+
+        .member-form-summary ul {
+            margin: 0;
+            padding-left: 1.2rem;
+        }
+
+        .member-form-summary:empty,
+        .member-form-summary.validation-summary-valid {
+            display: none;
+        }
+</style>
+
+<div class="gym-page member-form">
+
+    <a class="pd-back" asp-controller="Members" asp-action="Index">Back to members</a>
+
+    <h1 class="gym-display">Add member</h1>
+
+    <form method="post" asp-controller="Members" asp-action="Create">
+
+        <div asp-validation-summary="All" class="field-error member-form-summary"></div>
+
+        <h2 class="gym-display">Personal details</h2>
+
+        <div class="member-form-grid">
+            <div class="field field-wide">
+                <label asp-for="Name"></label>
+                <input asp-for="Name" maxlength="100" placeholder="Full name" />
+                <span class="field-error" asp-validation-for="Name"></span>
+            </div>
+
+            <div class="field">
+                <label asp-for="Email"></label>
+                <input asp-for="Email" type="email" maxlength="100" placeholder="name@example.com" />
+                <span class="field-error" asp-validation-for="Email"></span>
+            </div>
+
+            <div class="field">
+                <label asp-for="Phone"></label>
+                <input asp-for="Phone" type="tel" maxlength="20" placeholder="010xxxxxxxx" />
+                <span class="field-hint">11 digits starting with 010, 011, 012 or 015</span>
+                <span class="field-error" asp-validation-for="Phone"></span>
+            </div>
+
+            <div class="field">
+                <label asp-for="DateOfBirth">Date of birth</label>
+                <input asp-for="DateOfBirth" type="date" />
+                <span class="field-error" asp-validation-for="DateOfBirth"></span>
+            </div>
+
+            <div class="field">
+                <label asp-for="Gender"></label>
+                <select asp-for="Gender" asp-items="Html.GetEnumSelectList<Gender>()"></select>
+                <span class="field-error" asp-validation-for="Gender"></span>
+            </div>
+
+            <div class="field field-wide">
+                <label asp-for="Photo"></label>
+                <input asp-for="Photo" type="url" maxlength="700" placeholder="https://… (optional)" />
+                <span class="field-hint">Leave empty to use initials as avatar</span>
+                <span class="field-error" asp-validation-for="Photo"></span>
+            </div>
+        </div>
+
+        <h2 class="gym-display">Address</h2>
+
+        <div class="member-form-grid">
+            <div class="field">
+                <label asp-for="City"></label>
+                <input asp-for="City" maxlength="100" placeholder="Cairo" />
+                <span class="field-error" asp-validation-for="City"></span>
+            </div>
+
+            <div class="field">
+                <label asp-for="BuildingNumber">Building number</label>
+                <input asp-for="BuildingNumber" type="number" min="1" placeholder="5" />
+                <span class="field-error" asp-validation-for="BuildingNumber"></span>
+            </div>
+
+            <div class="field field-wide">
+                <label asp-for="Street"></label>
+                <input asp-for="Street" maxlength="100" placeholder="Street name" />
+                <span class="field-error" asp-validation-for="Street"></span>
+            </div>
+        </div>
+
+        <h2 class="gym-display">Health record</h2>
+
+        <div class="member-form-grid">
+            <div class="field">
+                <label asp-for="Height">Height (cm)</label>
+                <input asp-for="Height" type="number" step="0.01" min="0.01" max="999.99" placeholder="175" />
+                <span class="field-error" asp-validation-for="Height"></span>
+            </div>
+
+            <div class="field">
+                <label asp-for="Weight">Weight (kg)</label>
+                <input asp-for="Weight" type="number" step="0.01" min="0.01" max="999.99" placeholder="75" />
+                <span class="field-error" asp-validation-for="Weight"></span>
+            </div>
+
+            <div class="field">
+                <label asp-for="BloodType">Blood type</label>
+                <select asp-for="BloodType" asp-items="Html.GetEnumSelectList<BloodType>()"></select>
+                <span class="field-error" asp-validation-for="BloodType"></span>
+            </div>
+        </div>
+
+        <div class="member-form-actions">
+            <button class="gym-btn gym-btn--primary" type="submit">Add member</button>
+            <a class="gym-btn" asp-controller="Members" asp-action="Index">Cancel</a>
+        </div>
+    </form>
+
+</div>
+
+@section Scripts {
+    <script src="~/libraries/jquery.min.js" asp-append-version="true"></script>
+    <script src="~/libraries/jquery.validate.min.js" asp-append-version="true"></script>
+    <script src="~/libraries/jquery.validate.unobtrusive.min.js" asp-append-version="true"></script>
+}

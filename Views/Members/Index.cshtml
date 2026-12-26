@@ -1,0 +1,589 @@
+﻿@using GymManagement2.Presentation.ViewModels.Members
+@model IEnumerable<MemberIndexViewModel>
+
+
+@{
+    ViewData["Title"] = "Members";
+
+    var today = DateTime.Today;
+    var members = (Model ?? Enumerable.Empty<MemberIndexViewModel>())
+        .OrderBy(m => m.Name)
+        .ToList();
+
+    string StatusText(string key) => key switch
+    {
+        "active" => "Active",
+        "expiring" => "Expiring soon",
+        "expired" => "Expired",
+        _ => "No membership"
+    };
+
+    string Initials(string name)
+    {
+        var parts = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length == 0) return "?";
+        return parts.Length == 1
+            ? parts[0][..1].ToUpperInvariant()
+            : (parts[0][..1] + parts[^1][..1]).ToUpperInvariant();
+    }
+
+    string AgeText(MemberIndexViewModel m)
+    {
+        if (m.DateOfBirth.Year < 1900) return "—";
+        var t = DateOnly.FromDateTime(today);
+        var age = t.Year - m.DateOfBirth.Year;
+        if (m.DateOfBirth.AddYears(age) > t) age--;
+        return $"{age} yrs";
+    }
+
+    string Ago(DateOnly from)
+    {
+        var days = DateOnly.FromDateTime(today).DayNumber - from.DayNumber;
+        if (days <= 0) return "joined today";
+        if (days < 30) return days == 1 ? "joined 1 day ago" : $"joined {days} days ago";
+        var months = days / 30;
+        if (months < 12) return months == 1 ? "joined 1 month ago" : $"joined {months} months ago";
+        var years = days / 365;
+        return years == 1 ? "joined 1 year ago" : $"joined {years} years ago";
+    }
+
+    decimal? Bmi(MemberIndexViewModel m) =>
+        m.HeightCm is null or <= 0 || m.WeightKg is null
+            ? null
+            : m.WeightKg.Value / ((m.HeightCm.Value / 100m) * (m.HeightCm.Value / 100m));
+
+    string BmiLabel(decimal bmi) =>
+        bmi < 18.5m ? "Underweight" : bmi < 25m ? "Healthy" : bmi < 30m ? "Overweight" : "Obese";
+
+    string FmtDate(DateTime d) =>
+        d.ToString("dd MMM yyyy", System.Globalization.CultureInfo.InvariantCulture);
+
+    string FmtDateOnly(DateOnly d) =>
+        d.ToString("dd MMM yyyy", System.Globalization.CultureInfo.InvariantCulture);
+
+    var totalCount = members.Count;
+    var activeCount = members.Count(m => m.MembershipStatus is "active" or "expiring");
+    var expiringCount = members.Count(m => m.MembershipStatus == "expiring");
+    var newThisMonth = members.Count(m =>
+        m.JoinDate.Year == today.Year && m.JoinDate.Month == today.Month);
+
+    var avatarColors = new[] { "#2e5e8c", "#e4572e", "#14213d", "#1e7d4f", "#6d28a8", "#b7791f" };
+}
+
+<style>
+    /* Only what is specific to this page. Colors, fonts and buttons come from gym-shared.css */
+    .members-header {
+        margin-bottom: 1.5rem;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        align-items: flex-start;
+        justify-content: space-between;
+    }
+
+    .member-add-btn {
+        margin-top: 0.6rem;
+        white-space: nowrap;
+        font-weight: 700;
+    }
+
+        .members-header h1 {
+            font-size: clamp(2.5rem, 6vw, 3.75rem);
+            line-height: 1;
+            margin: 0 0 0.5rem;
+            color: #fff;
+        }
+
+        .members-header p {
+            color: var(--gym-steel);
+            font-size: 1.1rem;
+            margin: 0;
+        }
+
+    .members-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .member-stat {
+        background: var(--gym-fog);
+        border-top: 6px solid var(--gym-plate);
+        border-radius: 0.75rem;
+        padding: 1rem 1.25rem;
+    }
+
+        .member-stat:nth-child(2) { border-top-color: var(--gym-ink); }
+        .member-stat:nth-child(3) { border-top-color: var(--gym-red); }
+        .member-stat:nth-child(4) { border-top-color: #1e7d4f; }
+
+        .member-stat b {
+            display: block;
+            font-size: 2rem;
+            line-height: 1;
+        }
+
+        .member-stat span {
+            color: var(--gym-steel);
+            font-size: 0.9rem;
+        }
+
+    .members-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        align-items: center;
+        margin-bottom: 1.5rem;
+    }
+
+        .members-toolbar input[type="search"] {
+            flex: 1 1 240px;
+            padding: 0.6rem 0.9rem;
+            border: 1px solid var(--gym-line);
+            border-radius: 999px;
+            font: inherit;
+            background: #fff;
+        }
+
+            .members-toolbar input[type="search"]:focus-visible {
+                outline: 3px solid var(--gym-plate);
+                outline-offset: 1px;
+            }
+
+    .member-filter {
+        padding: 0.45rem 1rem;
+        border: 2px solid var(--gym-line);
+        border-radius: 999px;
+        background: transparent;
+        color: var(--gym-steel);
+        font: inherit;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+    }
+
+        .member-filter:hover {
+            border-color: var(--gym-ink);
+            color: var(--gym-ink);
+        }
+
+        .member-filter[aria-pressed="true"] {
+            background: var(--gym-ink);
+            border-color: var(--gym-ink);
+            color: #fff;
+        }
+
+        .member-filter:focus-visible {
+            outline: 3px solid var(--gym-plate);
+            outline-offset: 2px;
+        }
+
+    .members-count {
+        color: var(--gym-steel);
+        font-size: 0.95rem;
+        margin: 0 0 1rem;
+    }
+
+    .members-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1.25rem;
+    }
+
+    .member-card {
+        background: var(--gym-fog);
+        border-top: 6px solid var(--gym-plate);
+        border-radius: 0.75rem;
+        padding: 1.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+        .member-card:nth-child(3n + 2) { border-top-color: var(--gym-ink); }
+        .member-card:nth-child(3n + 3) { border-top-color: var(--gym-red); }
+
+    .member-head {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+    }
+
+    .member-avatar {
+        width: 58px;
+        height: 58px;
+        flex: 0 0 58px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-family: var(--gym-display);
+        font-weight: 700;
+        font-size: 1.35rem;
+        letter-spacing: 0.02em;
+        overflow: hidden;
+    }
+
+        .member-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+    .member-title {
+        flex: 1;
+        min-width: 0;
+    }
+
+        .member-title h2 {
+            font-size: 1.6rem;
+            line-height: 1.05;
+            margin: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .member-title p {
+            margin: 0.25rem 0 0;
+            color: var(--gym-steel);
+            font-size: 0.95rem;
+        }
+
+    .member-status {
+        align-self: flex-start;
+        font-size: 0.8rem;
+        font-weight: 700;
+        padding: 0.2rem 0.7rem;
+        border-radius: 999px;
+        white-space: nowrap;
+    }
+
+    .member-status--active   { background: #d9efe3; color: #14532d; }
+    .member-status--expiring { background: #fbeecd; color: #7a4d00; }
+    .member-status--expired  { background: #fde3de; color: #8f1d12; }
+    .member-status--none     { background: #e2e8f0; color: var(--gym-steel); }
+
+    .member-contact {
+        margin: 0;
+        border-top: 1px solid var(--gym-line);
+        padding-top: 0.85rem;
+        display: grid;
+        gap: 0.45rem;
+    }
+
+    .member-contact-row {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        min-width: 0;
+    }
+
+        .member-contact-row svg {
+            flex: 0 0 16px;
+            color: var(--gym-plate);
+        }
+
+        .member-contact-row a {
+            color: var(--gym-ink);
+            text-decoration: none;
+            overflow-wrap: anywhere;
+        }
+
+            .member-contact-row a:hover {
+                color: var(--gym-red);
+                text-decoration: underline;
+            }
+
+        .member-contact-row span {
+            overflow-wrap: anywhere;
+        }
+
+    .member-plan {
+        background: #fff;
+        border: 1px solid var(--gym-line);
+        border-radius: 0.6rem;
+        padding: 0.85rem 1rem;
+    }
+
+        .member-plan .plan-name {
+            font-weight: 700;
+        }
+
+        .member-plan p {
+            margin: 0.2rem 0 0;
+            color: var(--gym-steel);
+            font-size: 0.92rem;
+        }
+
+    .member-progress {
+        height: 8px;
+        background: var(--gym-fog);
+        border-radius: 999px;
+        margin-top: 0.7rem;
+        overflow: hidden;
+    }
+
+        .member-progress i {
+            display: block;
+            height: 100%;
+            background: var(--gym-plate);
+            border-radius: 999px;
+        }
+
+        .member-progress i.is-soon { background: var(--gym-red); }
+
+    .member-health {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 0.5rem;
+        text-align: center;
+    }
+
+        .member-health div {
+            background: #fff;
+            border: 1px solid var(--gym-line);
+            border-radius: 0.6rem;
+            padding: 0.6rem 0.25rem;
+        }
+
+        .member-health b {
+            display: block;
+            font-size: 1.05rem;
+            line-height: 1.1;
+        }
+
+        .member-health span {
+            color: var(--gym-steel);
+            font-size: 0.78rem;
+        }
+
+    .member-foot {
+        margin-top: auto;
+        padding-top: 0.85rem;
+        border-top: 1px solid var(--gym-line);
+        color: var(--gym-steel);
+        font-size: 0.92rem;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem 1rem;
+    }
+
+    .members-empty,
+    .members-noresults {
+        background: var(--gym-fog);
+        border-radius: 0.75rem;
+        padding: 2.5rem 1.5rem;
+        text-align: center;
+        color: var(--gym-steel);
+    }
+
+        .members-empty strong,
+        .members-noresults strong {
+            display: block;
+            color: var(--gym-ink);
+            font-size: 1.25rem;
+            margin-bottom: 0.25rem;
+        }
+
+    @@media (prefers-reduced-motion: no-preference) {
+        .member-card {
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+            .member-card:hover {
+                transform: translateY(-4px);
+                box-shadow: 0 10px 24px rgba(20, 33, 61, 0.14);
+            }
+    }
+</style>
+
+<div class="gym-page">
+
+    <div class="members-header">
+        <div>
+            <h1 class="gym-display">Members</h1>
+            <p>Everyone training at IronYard — contact details, memberships and health at a glance.</p>
+        </div>
+        <a class="gym-btn gym-btn--primary member-add-btn" asp-controller="Members" asp-action="Create">+ Add member</a>
+    </div>
+
+    @if (totalCount == 0)
+    {
+        <div class="members-empty">
+            <strong>No members yet</strong>
+            Members will show up here once they join.
+            <div style="margin-top:1.25rem">
+                <a class="gym-btn gym-btn--primary" asp-controller="Members" asp-action="Create">+ Add the first member</a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <section class="members-stats" aria-label="Member summary">
+            <div class="member-stat"><b>@totalCount</b><span>Total members</span></div>
+            <div class="member-stat"><b>@activeCount</b><span>Active memberships</span></div>
+            <div class="member-stat"><b>@expiringCount</b><span>Expiring within 7 days</span></div>
+            <div class="member-stat"><b>@newThisMonth</b><span>Joined this month</span></div>
+        </section>
+
+        <div class="members-toolbar">
+            <input type="search" id="member-search" placeholder="Search by name, email, phone or city…"
+                   aria-label="Search members" />
+            <button type="button" class="member-filter" data-filter="all" aria-pressed="true">All (@totalCount)</button>
+            <button type="button" class="member-filter" data-filter="active" aria-pressed="false">Active</button>
+            <button type="button" class="member-filter" data-filter="expiring" aria-pressed="false">Expiring soon</button>
+            <button type="button" class="member-filter" data-filter="expired" aria-pressed="false">Expired</button>
+            <button type="button" class="member-filter" data-filter="none" aria-pressed="false">No membership</button>
+        </div>
+
+        <p class="members-count" id="members-count" role="status"></p>
+
+        <div class="members-grid" id="members-grid">
+            @foreach (var member in members)
+            {
+                var status = member.MembershipStatus;
+                var hasMembership = member.MembershipEndDate is not null;
+                var isActive = status is "active" or "expiring";
+                var endDate = member.MembershipEndDate.GetValueOrDefault();
+                var startDate = member.MembershipStartDate.GetValueOrDefault(endDate);
+                var daysLeft = (endDate.Date - today).Days;
+                var totalDays = (endDate.Date - startDate.Date).Days;
+                var elapsed = (today - startDate.Date).Days;
+                var pct = totalDays > 0 ? Math.Clamp(elapsed * 100 / totalDays, 0, 100) : 100;
+                var bookings = member.BookingsCount;
+                var bmi = Bmi(member);
+                var addressText = $"{member.City} — {member.Street} #{member.BuildingNumber}";
+                var searchText = $"{member.Name} {member.Email} {member.Phone} {addressText} {member.CurrentPlanName} {StatusText(status)}".ToLowerInvariant();
+                var avatarBg = avatarColors[Math.Abs(member.Id) % avatarColors.Length];
+
+                <article class="member-card" data-status="@status" data-search="@searchText">
+                    <header class="member-head">
+                        <div class="member-avatar" style="background:@avatarBg" aria-hidden="true">
+                            @if (!string.IsNullOrWhiteSpace(member.PhotoUrl))
+                            {
+                                <img src="@member.PhotoUrl" alt="" loading="lazy" />
+                            }
+                            else
+                            {
+                                @Initials(member.Name)
+                            }
+                        </div>
+                        <div class="member-title">
+                            <h2 class="gym-display">@member.Name</h2>
+                            <p>@member.Gender · Age @AgeText(member)</p>
+                        </div>
+                        <span class="member-status member-status--@status">@StatusText(status)</span>
+                    </header>
+
+                    <dl class="member-contact">
+                        <div class="member-contact-row">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" /><polyline points="22,6 12,13 2,6" /></svg>
+                            <a href="mailto:@member.Email">@member.Email</a>
+                        </div>
+                        <div class="member-contact-row">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" /></svg>
+                            <a href="tel:@member.Phone">@member.Phone</a>
+                        </div>
+                        <div class="member-contact-row">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" /><circle cx="12" cy="10" r="3" /></svg>
+                            <span>@addressText</span>
+                        </div>
+                    </dl>
+
+                    @if (hasMembership)
+                    {
+                        <div class="member-plan">
+                            <span class="plan-name">@(member.CurrentPlanName ?? "Membership")</span>
+                            @if (isActive)
+                            {
+                                <p>
+                                    Until @FmtDate(endDate) ·
+                                    @(daysLeft == 0 ? "last day today" : daysLeft == 1 ? "1 day left" : $"{daysLeft} days left")
+                                </p>
+                                <div class="member-progress" role="img" aria-label="@pct% of membership used">
+                                    <i class="@(status == "expiring" ? "is-soon" : "")" style="width:@pct%"></i>
+                                </div>
+                            }
+                            else
+                            {
+                                <p>Expired on @FmtDate(endDate)</p>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="member-plan">
+                            <span class="plan-name">No membership yet</span>
+                            <p>Not subscribed to a plan right now.</p>
+                        </div>
+                    }
+
+                    @if (member.HeightCm is not null)
+                    {
+                        <div class="member-health" aria-label="Health record">
+                            <div><b>@member.HeightCm.Value.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)<small>cm</small></b><span>Height</span></div>
+                            <div><b>@(member.WeightKg?.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) ?? "—")<small>kg</small></b><span>Weight</span></div>
+                            <div>
+                                <b>@(bmi?.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) ?? "—")</b>
+                                <span>BMI@(bmi is null ? "" : $" · {BmiLabel(bmi.Value)}")</span>
+                            </div>
+                            <div><b>@member.BloodType</b><span>Blood type</span></div>
+                        </div>
+                    }
+
+                    <footer class="member-foot">
+                        <span>Member since @FmtDateOnly(member.JoinDate) (@Ago(member.JoinDate))</span>
+                        <span>@bookings @(bookings == 1 ? "booking" : "bookings")</span>
+                    </footer>
+                </article>
+            }
+        </div>
+
+        <div class="members-noresults" id="members-noresults" hidden>
+            <strong>No matches found</strong>
+            Try a different search or filter.
+        </div>
+    }
+
+</div>
+
+@if (totalCount > 0)
+{
+    <script>
+        (function () {
+            var search = /** @@type {HTMLInputElement} */ (document.getElementById('member-search'));
+            var cards = Array.prototype.slice.call(document.querySelectorAll('.member-card'));
+            var buttons = Array.prototype.slice.call(document.querySelectorAll('.member-filter'));
+            var count = /** @@type {HTMLElement} */ (document.getElementById('members-count'));
+            var noResults = document.getElementById('members-noresults');
+            var filter = 'all';
+
+            function apply() {
+                var q = search.value.trim().toLowerCase();
+                var visible = 0;
+                cards.forEach(function (card) {
+                    var matchSearch = !q || card.dataset.search.indexOf(q) !== -1;
+                    var matchFilter = filter === 'all' || card.dataset.status === filter;
+                    var show = matchSearch && matchFilter;
+                    card.style.display = show ? '' : 'none';
+                    if (show) visible++;
+                });
+                count.textContent = 'Showing ' + visible + ' of ' + cards.length + ' members';
+                if (noResults) noResults.hidden = visible > 0;
+            }
+
+            if (search) search.addEventListener('input', apply);
+            buttons.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    filter = btn.dataset.filter;
+                    buttons.forEach(function (b) {
+                        b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+                    });
+                    apply();
+                });
+            });
+            apply();
+        })();
+    </script>
+}

@@ -5,11 +5,9 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace GymManagement2.Controllers
 {
-    public class PlansController(IPlanRepository planRepository):Controller
+    public class PlansController(IRepository<Plan> planRepository):Controller
     {
 
-        
-        
         public async Task<IActionResult>Index()
         {
             var plans = await planRepository.GetAll();
@@ -82,7 +80,7 @@ namespace GymManagement2.Controllers
             plan.IsActive = isActive;
             // UpdatedAt is stamped by AuditSaveChangesInterceptor on SaveChanges.
 
-            planRepository.Update(plan);
+            planRepository.UpdateAsync(plan);
             await planRepository.SaveChanges();
             TempData["Toast"] = "Plan updated successfully.";
             return RedirectToAction(nameof(Details), new { id = plan.Id });
@@ -109,7 +107,7 @@ namespace GymManagement2.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            planRepository.Delete(plan);
+            planRepository.RemoveAsync(plan);
             await planRepository.SaveChanges();
             TempData["Toast"] = "Plan deleted successfully.";
             return RedirectToAction(nameof(Index));
